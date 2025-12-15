@@ -1,6 +1,6 @@
 # DianEro - Premium Apparel Store
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DimalkaS4/dianero-premium-apparel-store)
 
 A high-end, visually stunning e-commerce web application for the clothing brand **DianEro**, specializing in premium t-shirts for men and women. Built with Cloudflare Workers and Durable Objects for serverless scalability, featuring a modern luxury aesthetic, responsive design, and seamless shopping experience.
 
@@ -100,7 +100,7 @@ Deploy to Cloudflare Pages + Workers:
    wrangler deploy
    ```
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DimalkaS4/dianero-premium-apparel-store)
 
 Access your live site at `<project-id>.workers.dev`.
 
