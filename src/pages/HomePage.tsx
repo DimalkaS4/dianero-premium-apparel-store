@@ -1,17 +1,35 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/ui/product-card';
-import { PRODUCTS } from '@shared/mock-data';
 import { ShieldCheck, Package, Leaf } from 'lucide-react';
+import { useProducts } from '@/lib/queries';
+import { Skeleton } from '@/components/ui/skeleton';
+const TrendingProductsSkeleton = () => (
+  <div className="mt-12 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+    {Array.from({ length: 4 }).map((_, i) => (
+      <div key={i} className="group relative">
+        <Skeleton className="aspect-[3/4] w-full rounded-md" />
+        <div className="mt-4 flex justify-between">
+          <div>
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="mt-1 h-4 w-1/2" />
+          </div>
+          <Skeleton className="h-4 w-1/4" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 export function HomePage() {
-  const trendingProducts = PRODUCTS.slice(0, 4);
+  const { data: productsData, isLoading } = useProducts();
+  const trendingProducts = productsData?.items.slice(0, 4) ?? [];
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-grow">
         {/* Hero Section */}
         <section className="relative h-[60vh] md:h-[80vh] bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop')" }}>
           <div className="absolute inset-0 bg-black/50" />
-          <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-4">
+          <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-4 animate-fade-in">
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-balance">
               Define Your Style
             </h1>
@@ -37,11 +55,15 @@ export function HomePage() {
                 Explore our most popular styles, loved by our community.
               </p>
             </div>
-            <div className="mt-12 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
-              {trendingProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {isLoading ? (
+              <TrendingProductsSkeleton />
+            ) : (
+              <div className="mt-12 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+                {trendingProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
         {/* Why Choose Us Section */}

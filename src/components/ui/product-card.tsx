@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { Product } from '@shared/types';
 import { Button } from './button';
-import { Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetDescription } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCartStore } from '@/lib/cart-store';
@@ -16,17 +16,19 @@ interface ProductCardProps {
 export function ProductCard({ product, className }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  const [quantity, setQuantity] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const addItemToCart = useCartStore((state) => state.addItem);
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
   };
   const handleQuickAddToCart = () => {
-    addItemToCart(product, selectedSize);
+    addItemToCart(product, selectedSize, quantity);
     toast.success(`${product.name} added to cart!`, {
-      description: `Size: ${selectedSize}`,
+      description: `Size: ${selectedSize}, Quantity: ${quantity}`,
     });
     setIsSheetOpen(false);
+    setQuantity(1); // Reset quantity for next time
   };
   return (
     <div className={cn('group relative', className)}>
@@ -61,9 +63,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
                 <SheetTitle>{product.name}</SheetTitle>
                 <SheetDescription>{formatPrice(product.price)}</SheetDescription>
               </SheetHeader>
-              <div className="py-8">
+              <div className="py-8 space-y-6">
                 <div className="flex items-center gap-4">
-                  <span className="font-medium">Size:</span>
+                  <span className="font-medium w-1/4">Size:</span>
                   <Select defaultValue={selectedSize} onValueChange={setSelectedSize}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a size" />
@@ -74,6 +76,14 @@ export function ProductCard({ product, className }: ProductCardProps) {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="font-medium w-1/4">Quantity:</span>
+                  <div className="flex items-center border rounded-md">
+                    <Button variant="ghost" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))}><Minus className="h-4 w-4" /></Button>
+                    <span className="w-12 text-center">{quantity}</span>
+                    <Button variant="ghost" size="icon" onClick={() => setQuantity(q => q + 1)}><Plus className="h-4 w-4" /></Button>
+                  </div>
                 </div>
               </div>
               <SheetFooter>

@@ -18,6 +18,7 @@ import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { CartPage } from '@/pages/CartPage';
 import { SizeGuidePage } from '@/pages/SizeGuidePage';
 import { ContactPage } from '@/pages/ContactPage';
+import { CheckoutPage } from '@/pages/CheckoutPage';
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       { path: "/cart", element: <CartPage /> },
       { path: "/size-guide", element: <SizeGuidePage /> },
       { path: "/contact", element: <ContactPage /> },
+      { path: "/checkout", element: <CheckoutPage /> },
     ],
   },
 ]);
