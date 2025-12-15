@@ -13,3 +13,20 @@ export interface Product {
   description: string;
   sizes: string[];
 }
+// Forward-declaration for an Order, to be used in checkout phase
+// Note: CartItem is defined on the client in cart-store.ts
+export interface Order {
+  id: string;
+  // items: CartItem[]; // This would cause a circular dependency if imported directly
+  items: {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    selectedSize: string;
+    images: string[];
+  }[];
+  total: number;
+  status: 'pending' | 'paid';
+  // Customer details would go here
+}

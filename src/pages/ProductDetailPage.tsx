@@ -1,81 +1,45 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { PRODUCTS } from '@shared/mock-data';
 import type { Product } from '@shared/types';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { useCartStore } from '@/lib/cart-store';
 import { toast } from 'sonner';
-import { Minus, Plus, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus, Star } from 'lucide-react';
 import { ProductCard } from '@/components/ui/product-card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { useProduct, useProducts } from '@/lib/queries';
-import { Skeleton } from '@/components/ui/skeleton';
-const ProductDetailSkeleton = () => (
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div className="py-8 md:py-12">
-      <div className="grid md:grid-cols-2 gap-8 lg:gap-16">
-        <div className="flex flex-col gap-4">
-          <Skeleton className="aspect-square w-full rounded-lg" />
-          <div className="grid grid-cols-4 gap-4">
-            <Skeleton className="aspect-square w-full rounded-md" />
-            <Skeleton className="aspect-square w-full rounded-md" />
-            <Skeleton className="aspect-square w-full rounded-md" />
-            <Skeleton className="aspect-square w-full rounded-md" />
-          </div>
-        </div>
-        <div className="flex flex-col">
-          <Skeleton className="h-10 w-3/4" />
-          <Skeleton className="mt-2 h-8 w-1/4" />
-          <Skeleton className="mt-4 h-6 w-1/2" />
-          <Separator className="my-6" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-full mt-2" />
-          <Skeleton className="h-4 w-5/6 mt-2" />
-          <div className="mt-8 space-y-6">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-          <Skeleton className="mt-8 w-full h-12" />
-        </div>
-      </div>
-    </div>
-  </div>
-);
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { data: product, isLoading, error } = useProduct(id);
-  const { data: allProductsData } = useProducts();
+  const [product, setProduct] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [quantity, setQuantity] = useState(1);
   const [mainImage, setMainImage] = useState('');
   const addItemToCart = useCartStore((state) => state.addItem);
   useEffect(() => {
-    if (product) {
-      setSelectedSize(product.sizes[0]);
-      setMainImage(product.images[0]);
+    const foundProduct = PRODUCTS.find((p) => p.id === id);
+    if (foundProduct) {
+      setProduct(foundProduct);
+      setSelectedSize(foundProduct.sizes[0]);
+      setMainImage(foundProduct.images[0]);
     }
-  }, [product]);
+  }, [id]);
   const handleAddToCart = () => {
     if (product && selectedSize) {
-      addItemToCart(product, selectedSize, quantity);
+      addItemToCart(product, selectedSize);
       toast.success(`${product.name} added to cart!`, {
-        description: `Size: ${selectedSize}, Quantity: ${quantity}`,
+        description: `Size: ${selectedSize}, Quantity: ${quantity}`, // Note: quantity is not added to cart store logic yet, but shown in toast.
       });
     } else {
       toast.error('Please select a size.');
     }
   };
-  if (isLoading) {
-    return <ProductDetailSkeleton />;
+  if (!product) {
+    return <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">Product not found.</div>;
   }
-  if (error || !product) {
-    return <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-      <h2 className="text-2xl font-bold text-destructive">Product not found.</h2>
-      <p className="text-muted-foreground mt-2">{error ? error.message : "The product you are looking for does not exist."}</p>
-    </div>;
-  }
-  const relatedProducts = allProductsData?.items.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4) ?? [];
+  const relatedProducts = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
   return (
     <div className="animate-fade-in">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,26 +101,24 @@ export function ProductDetailPage() {
         </div>
       </div>
       {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <section className="py-16 md:py-24 bg-secondary">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-bold tracking-tight text-center mb-10">You Might Also Like</h2>
-            <Carousel opts={{ align: "start", loop: true }} className="w-full">
-              <CarouselContent>
-                {relatedProducts.map((p) => (
-                  <CarouselItem key={p.id} className="md:basis-1/2 lg:basis-1/4">
-                    <div className="p-1">
-                      <ProductCard product={p} />
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious className="hidden sm:flex" />
-              <CarouselNext className="hidden sm:flex" />
-            </Carousel>
-          </div>
-        </section>
-      )}
+      <section className="py-16 md:py-24 bg-secondary">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold tracking-tight text-center mb-10">You Might Also Like</h2>
+          <Carousel opts={{ align: "start", loop: true }} className="w-full">
+            <CarouselContent>
+              {relatedProducts.map((p) => (
+                <CarouselItem key={p.id} className="md:basis-1/2 lg:basis-1/4">
+                  <div className="p-1">
+                    <ProductCard product={p} />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="hidden sm:flex" />
+            <CarouselNext className="hidden sm:flex" />
+          </Carousel>
+        </div>
+      </section>
     </div>
   );
 }

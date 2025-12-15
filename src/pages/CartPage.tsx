@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useCartStore, CartItem } from '@/lib/cart-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,12 +9,9 @@ export function CartPage() {
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
-  const subtotal = useMemo(() => {
-    return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  }, [items]);
-  const shipping = subtotal > 0 ? 5.00 : 0;
-  const tax = subtotal * 0.08; // 8% tax
-  const total = subtotal + shipping + tax;
+  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const shipping = 5.00;
+  const total = subtotal + shipping;
   const handleRemoveItem = (item: CartItem) => {
     removeItem(item.id, item.selectedSize);
     toast.error(`${item.name} removed from cart.`);
@@ -78,16 +74,12 @@ export function CartPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Subtotal</span>
+                    <span>Subtotal</span>
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Shipping</span>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Shipping</span>
                     <span>${shipping.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Taxes</span>
-                    <span>${tax.toFixed(2)}</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between font-semibold text-lg">
@@ -96,8 +88,8 @@ export function CartPage() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button asChild size="lg" className="w-full" disabled={items.length === 0}>
-                    <Link to="/checkout">Proceed to Checkout</Link>
+                  <Button size="lg" className="w-full" disabled={items.length === 0}>
+                    Proceed to Checkout
                   </Button>
                 </CardFooter>
               </Card>

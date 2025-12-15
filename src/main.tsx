@@ -14,6 +14,10 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import { CatalogPage } from '@/pages/CatalogPage';
 import { AppShell } from '@/components/layout/AppShell';
+import { ProductDetailPage } from '@/pages/ProductDetailPage';
+import { CartPage } from '@/pages/CartPage';
+import { SizeGuidePage } from '@/pages/SizeGuidePage';
+import { ContactPage } from '@/pages/ContactPage';
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -23,7 +27,10 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/men", element: <CatalogPage category="men" /> },
       { path: "/women", element: <CatalogPage category="women" /> },
-      // Add other pages like Size Guide, Contact etc. in future phases
+      { path: "/product/:id", element: <ProductDetailPage /> },
+      { path: "/cart", element: <CartPage /> },
+      { path: "/size-guide", element: <SizeGuidePage /> },
+      { path: "/contact", element: <ContactPage /> },
     ],
   },
 ]);
