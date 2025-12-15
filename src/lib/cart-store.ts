@@ -7,7 +7,7 @@ export interface CartItem extends Product {
 }
 interface CartState {
   items: CartItem[];
-  addItem: (product: Product, size: string, quantity?: number) => void;
+  addItem: (product: Product, size: string) => void;
   removeItem: (productId: string, size: string) => void;
   updateQuantity: (productId: string, size: string, quantity: number) => void;
   clearCart: () => void;
@@ -16,7 +16,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
-      addItem: (product, size, quantity = 1) => {
+      addItem: (product, size) => {
         const existingItem = get().items.find(
           (item) => item.id === product.id && item.selectedSize === size
         );
@@ -24,13 +24,13 @@ export const useCartStore = create<CartState>()(
           set((state) => ({
             items: state.items.map((item) =>
               item.id === product.id && item.selectedSize === size
-                ? { ...item, quantity: item.quantity + quantity }
+                ? { ...item, quantity: item.quantity + 1 }
                 : item
             ),
           }));
         } else {
           set((state) => ({
-            items: [...state.items, { ...product, quantity, selectedSize: size }],
+            items: [...state.items, { ...product, quantity: 1, selectedSize: size }],
           }));
         }
       },

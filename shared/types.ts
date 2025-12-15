@@ -3,22 +3,13 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
-
-// Minimal real-world chat example types (shared by frontend and worker)
-export interface User {
+export type ProductCategory = 'men' | 'women';
+export interface Product {
   id: string;
   name: string;
-}
-
-export interface Chat {
-  id: string;
-  title: string;
-}
-
-export interface ChatMessage {
-  id: string;
-  chatId: string;
-  userId: string;
-  text: string;
-  ts: number; // epoch millis
+  price: number;
+  category: ProductCategory;
+  images: string[]; // [0] is primary, [1] is hover
+  description: string;
+  sizes: string[];
 }
